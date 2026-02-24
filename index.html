@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Notification Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+                <span>JobTracker</span>
+            </div>
+            <div class="nav-links">
+                <a href="#/" class="nav-link" data-route="/">Dashboard</a>
+                <a href="#/jobs" class="nav-link" data-route="/jobs">Jobs</a>
+                <a href="#/preferences" class="nav-link" data-route="/preferences">Preferences</a>
+                <a href="#/digest" class="nav-link" data-route="/digest">Daily Digest</a>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- Views will be rendered here -->
+        </main>
+    </div>
+
+    <!-- Templates -->
+    <template id="dashboard-view">
+        <div class="view dashboard-view">
+            <header class="page-header">
+                <h1>Dashboard</h1>
+                <p class="subtitle">Track your job applications and discover new opportunities</p>
+            </header>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number" id="total-jobs">0</span>
+                    <span class="stat-label">Total Jobs</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="high-matches">0</span>
+                    <span class="stat-label">High Matches</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="saved-jobs">0</span>
+                    <span class="stat-label">Saved Jobs</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="digest-count">0</span>
+                    <span class="stat-label">Digests Generated</span>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <a href="#/jobs" class="btn btn-primary">Browse Jobs</a>
+                    <a href="#/preferences" class="btn btn-secondary">Update Preferences</a>
+                    <a href="#/digest" class="btn btn-accent">View Today's Digest</a>
+                </div>
+            </div>
+
+            <div class="recent-section">
+                <h2>Recent High-Match Jobs</h2>
+                <div id="recent-jobs-list" class="jobs-preview">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="jobs-view">
+        <div class="view jobs-view">
+            <header class="page-header">
+                <h1>Job Listings</h1>
+                <p class="subtitle">Discover opportunities matched to your profile</p>
+            </header>
+
+            <div class="filters-bar">
+                <div class="search-box">
+                    <input type="text" id="job-search" placeholder="Search jobs...">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </div>
+                <div class="filter-chips">
+                    <button class="chip active" data-filter="all">All</button>
+                    <button class="chip" data-filter="high-match">High Match</button>
+                    <button class="chip" data-filter="recent">Recent</button>
+                    <button class="chip" data-filter="saved">Saved</button>
+                </div>
+            </div>
+
+            <div id="jobs-list" class="jobs-list">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </template>
+
+    <template id="preferences-view">
+        <div class="view preferences-view">
+            <header class="page-header">
+                <h1>Job Preferences</h1>
+                <p class="subtitle">Customize your job recommendations</p>
+            </header>
+
+            <form id="preferences-form" class="preferences-form">
+                <div class="form-section">
+                    <h3>Job Title</h3>
+                    <input type="text" id="pref-title" placeholder="e.g., Software Engineer, Product Manager">
+                </div>
+
+                <div class="form-section">
+                    <h3>Location</h3>
+                    <input type="text" id="pref-location" placeholder="e.g., San Francisco, Remote">
+                </div>
+
+                <div class="form-section">
+                    <h3>Experience Level</h3>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="entry" name="experience">
+                            <span>Entry Level</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="mid" name="experience">
+                            <span>Mid Level</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="senior" name="experience">
+                            <span>Senior Level</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="lead" name="experience">
+                            <span>Lead / Principal</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Job Type</h3>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="full-time" name="job-type">
+                            <span>Full-time</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="contract" name="job-type">
+                            <span>Contract</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="part-time" name="job-type">
+                            <span>Part-time</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="remote" name="job-type">
+                            <span>Remote</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Salary Range (Optional)</h3>
+                    <div class="salary-inputs">
+                        <input type="number" id="pref-salary-min" placeholder="Min">
+                        <span>to</span>
+                        <input type="number" id="pref-salary-max" placeholder="Max">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Preferences</button>
+                    <button type="button" id="clear-preferences" class="btn btn-text">Clear All</button>
+                </div>
+            </form>
+        </div>
+    </template>
+
+    <template id="digest-view">
+        <div class="view digest-view">
+            <header class="page-header">
+                <h1>Daily Digest</h1>
+                <p class="subtitle">Your personalized morning job briefing</p>
+            </header>
+
+            <!-- Blocking Message - No Preferences -->
+            <div id="no-preferences-block" class="blocking-message hidden">
+                <div class="block-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 8v4M12 16h.01"/>
+                    </svg>
+                </div>
+                <h2>Set Preferences to Continue</h2>
+                <p>We need to know your job preferences to generate a personalized digest.</p>
+                <a href="#/preferences" class="btn btn-primary">Set Preferences</a>
+            </div>
+
+            <!-- Generate Button Section -->
+            <div id="digest-controls" class="digest-controls">
+                <button id="generate-digest-btn" class="btn btn-generate">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3v18M3 12h18"/>
+                    </svg>
+                    Generate Today's 9AM Digest (Simulated)
+                </button>
+                <p class="simulation-note">
+                    <span class="note-badge">Demo Mode</span>
+                    Daily 9AM trigger simulated manually.
+                </p>
+            </div>
+
+            <!-- Digest Content -->
+            <div id="digest-content" class="digest-content hidden">
+                <!-- Email-style digest card -->
+                <div class="digest-card">
+                    <div class="digest-header">
+                        <h2 class="digest-title">Top 10 Jobs For You — 9AM Digest</h2>
+                        <p class="digest-date" id="digest-date"></p>
+                    </div>
+
+                    <div class="digest-body">
+                        <div id="digest-jobs-list" class="digest-jobs-list">
+                            <!-- Jobs populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="digest-footer">
+                        <p>This digest was generated based on your preferences.</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="digest-actions">
+                    <button id="copy-digest-btn" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        Copy Digest to Clipboard
+                    </button>
+                    <button id="email-digest-btn" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        Create Email Draft
+                    </button>
+                </div>
+            </div>
+
+            <!-- No Matches Message -->
+            <div id="no-matches-message" class="blocking-message hidden">
+                <div class="block-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M8 12h8"/>
+                    </svg>
+                </div>
+                <h2>No Matching Roles Today</h2>
+                <p>No jobs match your current preferences. Check again tomorrow or update your preferences.</p>
+                <div class="action-row">
+                    <a href="#/preferences" class="btn btn-secondary">Update Preferences</a>
+                    <a href="#/jobs" class="btn btn-text">Browse All Jobs</a>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Job Card Template -->
+    <template id="job-card-template">
+        <div class="job-card">
+            <div class="job-header">
+                <div class="job-title-section">
+                    <h3 class="job-title"></h3>
+                    <span class="job-company"></span>
+                </div>
+                <div class="match-badge">
+                    <span class="match-score"></span>
+                    <span class="match-label">Match</span>
+                </div>
+            </div>
+            <div class="job-details">
+                <span class="detail-item location">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <span class="detail-text"></span>
+                </span>
+                <span class="detail-item experience">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                    <span class="detail-text"></span>
+                </span>
+                <span class="detail-item type">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                    </svg>
+                    <span class="detail-text"></span>
+                </span>
+                <span class="detail-item posted">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span class="detail-text"></span>
+                </span>
+            </div>
+            <div class="job-actions">
+                <button class="btn btn-save">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </button>
+                <a href="#" class="btn btn-apply" target="_blank">Apply Now</a>
+            </div>
+        </div>
+    </template>
+
+    <!-- Digest Job Item Template -->
+    <template id="digest-job-template">
+        <div class="digest-job-item">
+            <div class="digest-job-main">
+                <h4 class="digest-job-title"></h4>
+                <p class="digest-job-company"></p>
+                <div class="digest-job-meta">
+                    <span class="digest-job-location"></span>
+                    <span class="separator">•</span>
+                    <span class="digest-job-experience"></span>
+                </div>
+            </div>
+            <div class="digest-job-right">
+                <span class="digest-job-score"></span>
+                <a href="#" class="btn btn-apply-sm" target="_blank">Apply</a>
+            </div>
+        </div>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+</html>
